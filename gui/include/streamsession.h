@@ -29,6 +29,7 @@
 
 #include "exception.h"
 #include "sessionlog.h"
+#include "bodypadinput.h"
 #include "controllermanager.h"
 #include "settings.h"
 
@@ -220,6 +221,8 @@ class StreamSession : public QObject
 		bool rumble_haptics_on;
 		float PS_TOUCHPAD_MAX_X, PS_TOUCHPAD_MAX_Y;
 		ChiakiControllerState keyboard_state;
+		ChiakiControllerState bodypad_state;
+		BodypadInput *bodypad = nullptr;
 		ChiakiControllerState touch_state;
 		QMap<int, uint8_t> touch_tracker;
 		int8_t mouse_touch_id;

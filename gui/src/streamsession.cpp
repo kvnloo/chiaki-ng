@@ -513,6 +513,19 @@ StreamSession::StreamSession(const StreamSessionConnectInfo &connect_info, QObje
 	}
 
 	chiaki_controller_state_set_idle(&keyboard_state);
+	chiaki_controller_state_set_idle(&bodypad_state);
+	// Camera body tracking (kvnloo/bodypad): BODYPAD_UDP_PORT=9944 enables it; BODYPAD_UDP_HOST defaults to 127.0.0.1.
+	if(qEnvironmentVariableIsSet("BODYPAD_UDP_PORT"))
+	{
+		bool port_ok = false;
+		int port = qEnvironmentVariable("BODYPAD_UDP_PORT").toInt(&port_ok);
+		if(port_ok && port > 0 && port < 65536)
+		{
+			QHostAddress host(qEnvironmentVariable("BODYPAD_UDP_HOST", "127.0.0.1"));
+			bodypad = new BodypadInput(host, (quint16)port, &bodypad_state, this);
+			connect(bodypad, &BodypadInput::StateChanged, this, &StreamSession::SendFeedbackState);
+		}
+	}
 	chiaki_controller_state_set_idle(&touch_state);
 	touch_tracker=QMap<int, uint8_t>();
 	mouse_touch_id=-1;
@@ -1284,6 +1297,7 @@ void StreamSession::DpadSendFeedbackState()
 	chiaki_controller_state_or(&state, &state, &sdeck_state);
 #endif
 	chiaki_controller_state_or(&state, &state, &keyboard_state);
+	chiaki_controller_state_or(&state, &state, &bodypad_state);
 	chiaki_controller_state_or(&state, &state, &touch_state);
 
 	if(input_block)
@@ -1340,6 +1354,7 @@ void StreamSession::SendFeedbackState()
 	chiaki_controller_state_or(&state, &state, &sdeck_state);
 #endif
 	chiaki_controller_state_or(&state, &state, &keyboard_state);
+	chiaki_controller_state_or(&state, &state, &bodypad_state);
 	chiaki_controller_state_or(&state, &state, &touch_state);
 
 	if(input_block)
